@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stock Hogar</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+            --text-secondary: #6b7280;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #111827;
+                --card-bg: #1f2937;
+                --text: #f9fafb;
+                --text-secondary: #9ca3af;
+            }
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px; /* Espacio para el FAB */
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 { margin: 0; font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; }
+
+        .btn-icon {
+            background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 5px;
+        }
+
+        /* --- TABS --- */
+        .tabs {
+            display: flex;
+            background: var(--card-bg);
+            margin-top: 1px;
+            padding: 0 10px;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px 0;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* --- SEARCH --- */
+        .search-container { padding: 15px; }
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: var(--radius);
+            border: 1px solid var(--text-secondary);
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-input:focus { border-color: var(--primary); }
+
+        /* --- GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); /* Optimizado para móvil */
+            gap: 15px;
+            padding: 0 15px;
+        }
+
+        /* --- CARD --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.2s;
+        }
+        
+        .card:active { transform: scale(0.98); }
+
+        .card-img-container {
+            width: 100%;
+            padding-top: 75%; /* Aspect ratio 4:3 */
+            position: relative;
+            background: #e5e7eb;
+        }
+        
+        .card-img {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        .status-dot {
+            position: absolute; top: 8px; right: 8px;
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px white;
+        }
+        .dot-ok { background: var(--success); }
+        .dot-low { background: var(--warning); }
+        .dot-empty { background: var(--danger); }
+
+        .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+        
+        .card-title {
+            font-weight: 700; margin-bottom: 4px;
+            font-size: 1rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        
+        .card-meta { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 10px; }
+
+        .stepper {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: auto; background: var(--bg);
+            border-radius: 8px; padding: 4px;
+        }
+
+        .btn-step {
+            width: 32px; height: 32px;
+            border-radius: 6px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text);
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .qty-display { font-weight: bold; font-size: 1.1rem; }
+
+        /* --- SHOPPING LIST --- */
+        .shopping-list { list-style: none; padding: 0 15px; margin: 0; }
+        .shopping-item {
+            background: var(--card-bg);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid var(--danger);
+            box-shadow: var(--shadow);
+        }
+        .shopping-info strong { display: block; font-size: 1.1rem; }
+        .shopping-info span { font-size: 0.9rem; color: var(--text-secondary); }
+
+        /* --- FAB (Floating Action Button) --- */
+        .fab {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 100;
+            transition: transform 0.2s;
+        }
+        .fab:active { transform: scale(0.9); }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: flex-end; /* Sheet style on mobile */
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 25px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+        
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        @media (min-width: 600px) {
+            .modal-overlay { align-items: center; }
+            .modal-content { border-radius: 20px; }
+        }
+
+        /* Form elements */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-secondary); }
+        .form-input {
+            width: 100%; padding: 12px;
+            border: 1px solid var(--text-secondary);
+            border-radius: 8px;
+            background: var(--bg); color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .btn-block {
+            width: 100%; padding: 15px;
+            border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: bold;
+            cursor: pointer; margin-bottom: 10px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: var(--bg); color: var(--text); }
+        .btn-danger { background: #fee2e2; color: var(--danger); }
+
+        .preview-img {
+            width: 80px; height: 80px;
+            border-radius: 8px; object-fit: cover;
+            background: #e5e7eb; display: none; margin-top: 10px;
+        }
+
+        /* Menu Config */
+        .config-menu {
+            position: absolute; top: 60px; right: 10px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 200px;
+        }
+        .config-menu.show { display: flex; }
+        .menu-item {
+            padding: 10px; text-align: left;
+            background: none; border: none;
+            color: var(--text); cursor: pointer;
+            border-radius: 5px;
+        }
+        .menu-item:hover { background: var(--bg); }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📦 Stock Hogar</h1>
+        <button class="btn-icon" onclick="toggleConfig()">⋮</button>
+        
+        <!-- Menú desplegable -->
+        <div id="configMenu" class="config-menu">
+            <button class="menu-item" onclick="exportData()">💾 Descargar Backup</button>
+            <button class="menu-item" onclick="document.getElementById('fileInput').click()">📂 Restaurar Backup</button>
+            <button class="menu-item" style="color:var(--danger)" onclick="clearAllData()">🗑️ Borrar Todo</button>
+            <input type="file" id="fileInput" style="display:none" onchange="importData(this)">
+        </div>
+    </header>
+
+    <div class="tabs">
+        <div id="tab1" class="tab active" onclick="setTab('inventory')">Inventario</div>
+        <div id="tab2" class="tab" onclick="setTab('shopping')">Faltantes</div>
+    </div>
+
+    <!-- VISTA INVENTARIO -->
+    <div id="viewInventory">
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Buscar cosa..." onkeyup="render()">
+        </div>
+
+        <div id="gridContainer" class="grid">
+            <!-- Items se inyectan aquí -->
+        </div>
+        
+        <div id="emptyState" style="text-align:center; padding: 50px 20px; color: var(--text-secondary); display:none;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">👻</div>
+            <p>Nada por aquí.</p>
+            <p>Toca el botón <b>+</b> para empezar.</p>
+        </div>
+    </div>
+
+    <!-- VISTA COMPRAS -->
+    <div id="viewShopping" style="display:none;">
+        <div style="padding:15px; display:flex; justify-content:space-between; align-items:center;">
+            <h3>Lista de Compras</h3>
+            <button class="btn-primary" style="padding:8px 15px; border-radius:8px;" onclick="copyList()">Copiar Lista 📋</button>
+        </div>
+        <ul id="shoppingListContainer" class="shopping-list">
+            <!-- Items faltantes -->
+        </ul>
+        <div id="emptyShopping" style="text-align:center; padding: 50px 20px; color: var(--text-secondary); display:none;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🎉</div>
+            <p>¡Todo en orden!</p>
+            <p>No hace falta comprar nada.</p>
+        </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" onclick="openModal()">+</button>
+
+    <!-- MODAL FORMULARIO -->
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modalTitle" style="margin-top:0">Nuevo Ítem</h2>
+            <form id="itemForm" onsubmit="saveItem(event)">
+                <input type="hidden" id="itemId">
+                
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" id="itemName" class="form-input" required placeholder="Ej. Leche, Jabón...">
+                </div>
+
+                <div class="form-group" style="display:flex; gap:15px;">
+                    <div style="flex:1">
+                        <label class="form-label">Tengo</label>
+                        <input type="number" id="itemQty" class="form-input" value="1" min="0">
+                    </div>
+                    <div style="flex:1">
+                        <label class="form-label">Mínimo</label>
+                        <input type="number" id="itemMin" class="form-input" value="1" min="1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Categoría</label>
+                    <input type="text" id="itemCat" class="form-input" list="catList" placeholder="Selecciona o escribe...">
+                    <datalist id="catList">
+                        <option value="Cocina">
+                        <option value="Baño">
+                        <option value="Limpieza">
+                        <option value="Mascotas">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Foto (Opcional)</label>
+                    <input type="file" id="itemImg" accept="image/*" class="form-input">
+                    <img id="imgPreview" class="preview-img">
+                </div>
+
+                <div style="margin-top:30px">
+                    <button type="submit" class="btn-block btn-primary">Guardar</button>
+                    <button type="button" id="btnDelete" class="btn-block btn-danger" style="display:none" onclick="deleteItem()">Eliminar</button>
+                    <button type="button" class="btn-block btn-secondary" onclick="closeModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- ESTADO ---
+        let items = JSON.parse(localStorage.getItem('stock_items')) || [];
+        
+        // --- INICIO ---
+        window.addEventListener('load', () => {
+            render();
+            // Cerrar menú si click fuera
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.config-menu') && !e.target.closest('.btn-icon')) {
+                    document.getElementById('configMenu').classList.remove('show');
+                }
+            });
+        });
+
+        // --- NAVEGACIÓN ---
+        function setTab(tab) {
+            const vInv = document.getElementById('viewInventory');
+            const vShop = document.getElementById('viewShopping');
+            const t1 = document.getElementById('tab1');
+            const t2 = document.getElementById('tab2');
+
+            if (tab === 'inventory') {
+                vInv.style.display = 'block';
+                vShop.style.display = 'none';
+                t1.classList.add('active');
+                t2.classList.remove('active');
+            } else {
+                vInv.style.display = 'none';
+                vShop.style.display = 'block';
+                t1.classList.remove('active');
+                t2.classList.add('active');
+                renderShopping();
+            }
+        }
+
+        function toggleConfig() {
+            document.getElementById('configMenu').classList.toggle('show');
+        }
+
+        // --- LÓGICA DE ITEMS ---
+        
+        function saveLocal() {
+            try {
+                localStorage.setItem('stock_items', JSON.stringify(items));
+            } catch (e) {
+                alert('¡Espacio lleno! Intenta borrar items o usar fotos más pequeñas.');
+            }
+        }
+
+        function render() {
+            const grid = document.getElementById('gridContainer');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = items.filter(i => i.name.toLowerCase().includes(search) || i.cat.toLowerCase().includes(search));
+
+            if (filtered.length === 0) {
+                document.getElementById('emptyState').style.display = 'block';
+            } else {
+                document.getElementById('emptyState').style.display = 'none';
+            }
+
+            filtered.forEach(item => {
+                // Lógica de estado
+                let statusClass = 'dot-ok';
+                if (item.qty === 0) statusClass = 'dot-empty';
+                else if (item.qty <= item.min) statusClass = 'dot-low';
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = (e) => {
+                    // Evitar abrir modal si clickeamos botones de +/-
+                    if(!e.target.closest('.btn-step')) openModal(item.id);
+                };
+
+                const imgHtml = item.img 
+                    ? `<img src="${item.img}" class="card-img" alt="${item.name}">` 
+                    : `<div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:3rem;">📦</div>`;
+
+                card.innerHTML = `
+                    <div class="card-img-container">
+                        ${imgHtml}
+                        <div class="status-dot ${statusClass}"></div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-meta">${item.cat || 'General'}</div>
+                        <div class="stepper">
+                            <button class="btn-step" onclick="updateQty('${item.id}', -1)">-</button>
+                            <span class="qty-display">${item.qty}</span>
+                            <button class="btn-step" onclick="updateQty('${item.id}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderShopping() {
+            const list = document.getElementById('shoppingListContainer');
+            list.innerHTML = '';
+            
+            const toBuy = items.filter(i => i.qty <= i.min);
+
+            if (toBuy.length === 0) {
+                document.getElementById('emptyShopping').style.display = 'block';
+            } else {
+                document.getElementById('emptyShopping').style.display = 'none';
+            }
+
+            toBuy.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'shopping-item';
+                li.innerHTML = `
+                    <div class="shopping-info">
+                        <strong>${item.name}</strong>
+                        <span>Quedan: ${item.qty} (Mín: ${item.min})</span>
+                    </div>
+                    <input type="checkbox" style="transform: scale(1.5);">
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // --- CRUD ---
+
+        function updateQty(id, change) {
+            const item = items.find(i => i.id === id);
+            if(item) {
+                item.qty = Math.max(0, item.qty + change);
+                saveLocal();
+                render(); // Re-renderizar para actualizar colores de estado
+            }
+        }
+
+        async function saveItem(e) {
+            e.preventDefault();
+            const id = document.getElementById('itemId').value;
+            const name = document.getElementById('itemName').value;
+            const qty = parseInt(document.getElementById('itemQty').value);
+            const min = parseInt(document.getElementById('itemMin').value);
+            const cat = document.getElementById('itemCat').value;
+            const fileInput = document.getElementById('itemImg');
+            
+            let imgData = null;
+            
+            // Procesar imagen si hay nueva
+            if (fileInput.files[0]) {
+                imgData = await processImage(fileInput.files[0]);
+            } else {
+                // Mantener imagen vieja si es edición y no se subió nueva
+                const oldItem = items.find(i => i.id === id);
+                if (oldItem && document.getElementById('imgPreview').src) {
+                    imgData = oldItem.img; 
+                }
+            }
+
+            const newItem = {
+                id: id || Date.now().toString(),
+                name, qty, min, cat,
+                img: imgData
+            };
+
+            if (id) {
+                const index = items.findIndex(i => i.id === id);
+                items[index] = newItem;
+            } else {
+                items.push(newItem);
+            }
+
+            saveLocal();
+            render();
+            closeModal();
+        }
+
+        function deleteItem() {
+            const id = document.getElementById('itemId').value;
+            if (confirm('¿Eliminar este producto?')) {
+                items = items.filter(i => i.id !== id);
+                saveLocal();
+                render();
+                closeModal();
+            }
+        }
+
+        // --- MANEJO IMAGENES (Compresión Extrema) ---
+        function processImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        // Redimensionar a max 200px para ahorrar localStorage
+                        const maxSize = 200; 
+                        let w = img.width; let h = img.height;
+                        if (w > h) { if (w > maxSize) { h *= maxSize/w; w = maxSize; } }
+                        else { if (h > maxSize) { w *= maxSize/h; h = maxSize; } }
+                        
+                        canvas.width = w; canvas.height = h;
+                        ctx.drawImage(img, 0, 0, w, h);
+                        // JPEG calidad baja
+                        resolve(canvas.toDataURL('image/jpeg', 0.6));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // --- MODAL ---
+        function openModal(id = null) {
+            document.getElementById('itemForm').reset();
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('modalOverlay').classList.add('open');
+            
+            if (id) {
+                const item = items.find(i => i.id === id);
+                document.getElementById('modalTitle').innerText = 'Editar Ítem';
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemQty').value = item.qty;
+                document.getElementById('itemMin').value = item.min;
+                document.getElementById('itemCat').value = item.cat;
+                document.getElementById('btnDelete').style.display = 'block';
+                if (item.img) {
+                    document.getElementById('imgPreview').src = item.img;
+                    document.getElementById('imgPreview').style.display = 'block';
+                }
+            } else {
+                document.getElementById('modalTitle').innerText = 'Nuevo Ítem';
+                document.getElementById('itemId').value = '';
+                document.getElementById('btnDelete').style.display = 'none';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        // --- UTILIDADES ---
+        function copyList() {
+            const toBuy = items.filter(i => i.qty <= i.min);
+            if (toBuy.length === 0) return alert('¡Nada que comprar!');
+            
+            let text = "🛒 *Lista de Compras:*\n\n";
+            toBuy.forEach(i => text += `- ${i.name} (Faltan)\n`);
+            
+            navigator.clipboard.writeText(text).then(() => alert('¡Lista copiada! Pégala en WhatsApp.'));
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(items));
+            const a = document.createElement('a');
+            a.href = dataStr;
+            a.download = `backup_stock_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    items = JSON.parse(e.target.result);
+                    saveLocal();
+                    render();
+                    alert('¡Backup restaurado con éxito!');
+                } catch(err) {
+                    alert('Error: El archivo no es válido.');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        function clearAllData() {
+            if(confirm('¿Borrar TODO el inventario? No se puede deshacer.')) {
+                items = [];
+                saveLocal();
+                render();
+            }
+        }
+
+        // Previsualizar imagen al seleccionar archivo
+        document.getElementById('itemImg').addEventListener('change', async function(e) {
+            if (this.files[0]) {
+                const dataUrl = await processImage(this.files[0]);
+                document.getElementById('imgPreview').src = dataUrl;
+                document.getElementById('imgPreview').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
